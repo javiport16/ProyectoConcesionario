@@ -1,0 +1,9 @@
+services:
+  mysql:
+    image: mysql:8
+    container_name: mysql-concesionario
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: concesionario
+    ports:
+      - "3306:3306"

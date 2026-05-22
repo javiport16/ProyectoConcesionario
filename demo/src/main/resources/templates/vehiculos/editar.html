@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Editar Vehículo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f5f5f5; }
+    nav { background: #1a237e; padding: 12px 24px; display: flex; gap: 20px; }
+    nav a { color: #fff; text-decoration: none; font-weight: bold; }
+    .container { max-width: 540px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.1); }
+    h1 { color: #1a237e; margin-top: 0; }
+    label { display: block; margin: 14px 0 5px; font-size: 14px; color: #555; }
+    input, select { width: 100%; padding: 9px 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 15px; box-sizing: border-box; }
+    .row { display: flex; gap: 12px; }
+    .row > div { flex: 1; }
+    .btn { padding: 10px 20px; border-radius: 5px; border: none; cursor: pointer; font-size: 15px; }
+    .btn-primary { background: #1a237e; color: #fff; margin-top: 20px; }
+    .btn-secondary { background: #546e7a; color: #fff; text-decoration: none; display: inline-block; margin-top: 20px; margin-left: 10px; }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/web/marcas">🏭 Marcas</a>
+  <a href="/web/vehiculos">🚗 Vehículos</a>
+</nav>
+<div class="container">
+  <h1>Editar Vehículo</h1>
+  <form th:action="@{/web/vehiculos/editar/{id}(id=${vehiculo.id})}" method="post">
+
+    <label>Marca *</label>
+    <select name="marcaId" required>
+      <option th:each="m : ${marcas}"
+              th:value="${m.id}"
+              th:text="${m.nombre}"
+              th:selected="${m.id == vehiculo.marca.id}"></option>
+    </select>
+
+    <label>Modelo *</label>
+    <input type="text" name="modelo" th:value="${vehiculo.modelo}" required>
+
+    <div class="row">
+      <div>
+        <label>Año</label>
+        <input type="number" name="anio" th:value="${vehiculo.anio}" min="1900" max="2030">
+      </div>
+      <div>
+        <label>CV (potencia)</label>
+        <input type="number" name="cv" th:value="${vehiculo.cv}" min="1">
+      </div>
+    </div>
+
+    <label>Combustible</label>
+    <select name="combustible">
+      <option value="Gasolina"  th:selected="${vehiculo.combustible == 'Gasolina'}">Gasolina</option>
+      <option value="Diésel"    th:selected="${vehiculo.combustible == 'Diésel'}">Diésel</option>
+      <option value="Eléctrico" th:selected="${vehiculo.combustible == 'Eléctrico'}">Eléctrico</option>
+      <option value="Híbrido"   th:selected="${vehiculo.combustible == 'Híbrido'}">Híbrido</option>
+    </select>
+
+    <label>Precio (€)</label>
+    <input type="number" name="precioEuros" th:value="${vehiculo.precioEuros}" step="0.01" min="0">
+
+    <label>
+      <input type="checkbox" name="disponible" value="true"
+             th:checked="${vehiculo.disponible}" style="width:auto;margin-right:6px;">
+      Disponible para venta
+    </label>
+
+    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+    <a href="/web/vehiculos" class="btn btn-secondary">Cancelar</a>
+  </form>
+</div>
+</body>
+</html>

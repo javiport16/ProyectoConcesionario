@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="${marca.nombre} + ' - Detalle'">Detalle Marca</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f5f5f5; color: #222; }
+    nav { background: #1a237e; padding: 12px 24px; display: flex; gap: 20px; align-items: center; }
+    nav a { color: #fff; text-decoration: none; font-weight: bold; }
+    .container { max-width: 960px; margin: 30px auto; padding: 0 20px; }
+    h1 { color: #1a237e; }
+    h2 { color: #283593; margin-top: 30px; }
+    .info-card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.08); margin-bottom: 20px; display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+    .info-card .field label { font-size: 12px; color: #888; text-transform: uppercase; }
+    .info-card .field span { display: block; font-size: 18px; font-weight: bold; color: #1a237e; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    thead { background: #1a237e; color: #fff; }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+    tr:hover { background: #f0f4ff; }
+    .btn { padding: 7px 14px; border-radius: 5px; border: none; cursor: pointer; text-decoration: none; font-size: 14px; display: inline-block; }
+    .btn-primary { background: #1a237e; color: #fff; }
+    .btn-secondary { background: #546e7a; color: #fff; }
+    .badge-disponible { background: #e8f5e9; color: #2e7d32; padding: 3px 8px; border-radius: 12px; font-size: 12px; }
+    .badge-vendido { background: #ffebee; color: #c62828; padding: 3px 8px; border-radius: 12px; font-size: 12px; }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/web/marcas">🏭 Marcas</a>
+  <a href="/web/vehiculos">🚗 Vehículos</a>
+</nav>
+<div class="container">
+  <a href="/web/marcas" class="btn btn-secondary" style="margin-bottom:16px;">← Volver</a>
+  <h1 th:text="${marca.nombre}">Marca</h1>
+
+  <div class="info-card">
+    <div class="field">
+      <label>País</label>
+      <span th:text="${marca.pais}"></span>
+    </div>
+    <div class="field">
+      <label>Fundación</label>
+      <span th:text="${marca.fundacion}"></span>
+    </div>
+    <div class="field">
+      <label>Vehículos disponibles</label>
+      <span th:text="${vehiculosDisponibles.size()}"></span>
+    </div>
+  </div>
+
+  <h2>Vehículos disponibles</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Modelo</th>
+        <th>Año</th>
+        <th>Combustible</th>
+        <th>CV</th>
+        <th>Precio (€)</th>
+        <th>Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="v : ${vehiculosDisponibles}">
+        <td th:text="${v.modelo}"></td>
+        <td th:text="${v.anio}"></td>
+        <td th:text="${v.combustible}"></td>
+        <td th:text="${v.cv}"></td>
+        <td th:text="${#numbers.formatDecimal(v.precioEuros, 1, 'COMMA', 2, 'POINT')} + ' €'"></td>
+        <td>
+          <span th:if="${v.disponible}" class="badge-disponible">Disponible</span>
+          <span th:unless="${v.disponible}" class="badge-vendido">Vendido</span>
+        </td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(vehiculosDisponibles)}">
+        <td colspan="6" style="text-align:center; color:#888;">No hay vehículos disponibles para esta marca.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

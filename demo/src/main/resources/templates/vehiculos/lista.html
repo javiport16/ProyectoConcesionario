@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Vehículos - Concesionario</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f5f5f5; color: #222; }
+    nav { background: #1a237e; padding: 12px 24px; display: flex; gap: 20px; align-items: center; }
+    nav a { color: #fff; text-decoration: none; font-weight: bold; }
+    .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+    h1 { color: #1a237e; }
+    .btn { padding: 7px 14px; border-radius: 5px; border: none; cursor: pointer; text-decoration: none; font-size: 14px; display: inline-block; }
+    .btn-primary { background: #1a237e; color: #fff; }
+    .btn-danger { background: #c62828; color: #fff; }
+    .btn-warning { background: #e65100; color: #fff; }
+    .btn-secondary { background: #546e7a; color: #fff; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    form.inline { display: inline; }
+    .filters { background: #fff; padding: 16px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+    .filters label { font-size: 12px; display: block; margin-bottom: 3px; color: #555; }
+    .filters input, .filters select { padding: 6px 10px; border: 1px solid #ccc; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    thead { background: #1a237e; color: #fff; }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+    tr:hover { background: #f0f4ff; }
+    .badge-disponible { background: #e8f5e9; color: #2e7d32; padding: 3px 8px; border-radius: 12px; font-size: 12px; }
+    .badge-vendido { background: #ffebee; color: #c62828; padding: 3px 8px; border-radius: 12px; font-size: 12px; }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/web/marcas">🏭 Marcas</a>
+  <a href="/web/vehiculos">🚗 Vehículos</a>
+</nav>
+<div class="container">
+  <h1>Vehículos</h1>
+
+  <form class="filters" method="get" action="/web/vehiculos">
+    <div>
+      <label>Combustible</label>
+      <select name="combustible">
+        <option value="">-- Todos --</option>
+        <option value="Gasolina"  th:selected="${combustible == 'Gasolina'}">Gasolina</option>
+        <option value="Diésel"    th:selected="${combustible == 'Diésel'}">Diésel</option>
+        <option value="Eléctrico" th:selected="${combustible == 'Eléctrico'}">Eléctrico</option>
+        <option value="Híbrido"   th:selected="${combustible == 'Híbrido'}">Híbrido</option>
+      </select>
+    </div>
+    <div>
+      <label>Precio mín (€)</label>
+      <input type="number" name="precioMin" th:value="${precioMin}" placeholder="ej: 10000">
+    </div>
+    <div>
+      <label>Precio máx (€)</label>
+      <input type="number" name="precioMax" th:value="${precioMax}" placeholder="ej: 50000">
+    </div>
+    <div>
+      <label>CV mín</label>
+      <input type="number" name="cvMin" th:value="${cvMin}" placeholder="ej: 90">
+    </div>
+    <div>
+      <label>CV máx</label>
+      <input type="number" name="cvMax" th:value="${cvMax}" placeholder="ej: 300">
+    </div>
+    <button type="submit" class="btn btn-primary">Filtrar</button>
+    <a href="/web/vehiculos" class="btn btn-secondary">Limpiar</a>
+  </form>
+
+  <a href="/web/vehiculos/nueva" class="btn btn-primary" style="margin-bottom:16px;">+ Nuevo Vehículo</a>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Marca</th>
+        <th>Modelo</th>
+        <th>Año</th>
+        <th>Combustible</th>
+        <th>CV</th>
+        <th>Precio</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="v : ${vehiculos}">
+        <td th:text="${v.id}"></td>
+        <td th:text="${v.marca.nombre}"></td>
+        <td th:text="${v.modelo}"></td>
+        <td th:text="${v.anio}"></td>
+        <td th:text="${v.combustible}"></td>
+        <td th:text="${v.cv}"></td>
+        <td th:text="${#numbers.formatDecimal(v.precioEuros, 1, 'COMMA', 0, 'POINT')} + ' €'"></td>
+        <td>
+          <span th:if="${v.disponible}" class="badge-disponible">Disponible</span>
+          <span th:unless="${v.disponible}" class="badge-vendido">Vendido</span>
+        </td>
+        <td>
+          <a th:href="@{/web/vehiculos/editar/{id}(id=${v.id})}" class="btn btn-secondary btn-sm">Editar</a>
+          <form class="inline" th:action="@{/web/vehiculos/vender/{id}(id=${v.id})}" method="post"
+                th:if="${v.disponible}">
+            <button type="submit" class="btn btn-warning btn-sm"
+                    onclick="return confirm('¿Marcar como vendido?')">Vender</button>
+          </form>
+          <form class="inline" th:action="@{/web/vehiculos/borrar/{id}(id=${v.id})}" method="post"
+                onsubmit="return confirm('¿Borrar este vehículo?')">
+            <button type="submit" class="btn btn-danger btn-sm">Borrar</button>
+          </form>
+        </td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(vehiculos)}">
+        <td colspan="9" style="text-align:center; color:#888;">No se encontraron vehículos.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

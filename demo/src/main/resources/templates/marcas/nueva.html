@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Nueva Marca</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f5f5f5; }
+    nav { background: #1a237e; padding: 12px 24px; display: flex; gap: 20px; }
+    nav a { color: #fff; text-decoration: none; font-weight: bold; }
+    .container { max-width: 520px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.1); }
+    h1 { color: #1a237e; margin-top: 0; }
+    label { display: block; margin: 14px 0 5px; font-size: 14px; color: #555; }
+    input { width: 100%; padding: 9px 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 15px; box-sizing: border-box; }
+    .btn { padding: 10px 20px; border-radius: 5px; border: none; cursor: pointer; font-size: 15px; }
+    .btn-primary { background: #1a237e; color: #fff; margin-top: 20px; }
+    .btn-secondary { background: #546e7a; color: #fff; text-decoration: none; display: inline-block; margin-top: 20px; margin-left: 10px; }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/web/marcas">🏭 Marcas</a>
+  <a href="/web/vehiculos">🚗 Vehículos</a>
+</nav>
+<div class="container">
+  <h1>Nueva Marca</h1>
+  <form th:action="@{/web/marcas/nueva}" th:object="${marca}" method="post">
+    <label>Nombre *</label>
+    <input type="text" th:field="*{nombre}" required placeholder="ej: Toyota">
+
+    <label>País *</label>
+    <input type="text" th:field="*{pais}" required placeholder="ej: Japón">
+
+    <label>Año de fundación</label>
+    <input type="number" th:field="*{fundacion}" placeholder="ej: 1937" min="1800" max="2025">
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a href="/web/marcas" class="btn btn-secondary">Cancelar</a>
+  </form>
+</div>
+</body>
+</html>
